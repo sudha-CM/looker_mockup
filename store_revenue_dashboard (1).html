@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Revenue Report · Mar 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f4f0; --bg3: #efede8;
+    --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+    --green: #0F6E56; --green-light: #E1F5EE; --green-dark: #085041;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #2a2a28; --bg3: #323230;
+      --text: #e8e6e0; --text2: #a8a69e; --text3: #6e6c66;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      --blue-light: #0c2a4a; --blue-dark: #85B7EB;
+      --green-light: #042e24; --green-dark: #5DCAA5;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* Sidebar nav */
+  .sidebar { width: 200px; flex-shrink: 0; background: var(--bg); border-right: 0.5px solid var(--border); padding: 24px 0; }
+  .sidebar-logo { padding: 0 20px 20px; font-size: 13px; font-weight: 500; color: var(--text); border-bottom: 0.5px solid var(--border); margin-bottom: 12px; }
+  .sidebar-logo span { font-size: 10px; color: var(--text3); display: block; margin-top: 2px; font-weight: 400; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 9px 20px; font-size: 12px; color: var(--text2); cursor: pointer; border-left: 2px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { background: var(--bg2); color: var(--text); }
+  .nav-item.active { color: var(--blue); border-left-color: var(--blue); background: var(--blue-light); font-weight: 500; }
+  .nav-icon { width: 14px; height: 14px; opacity: 0.6; }
+  .nav-section { font-size: 9px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 14px 20px 6px; }
+
+  /* Main content */
+  .main { flex: 1; overflow-y: auto; }
+  .page { display: none; padding: 28px 32px; max-width: 1100px; }
+  .page.active { display: block; }
+
+  /* Header */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
+  .page-title { font-size: 18px; font-weight: 500; color: var(--text); }
+  .page-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-label { font-size: 11px; color: var(--text3); }
+  .pill-group { display: flex; gap: 3px; }
+  .pill { font-size: 11px; padding: 5px 11px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .pill:hover { background: var(--bg2); }
+  .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .date-input { font-size: 11px; padding: 5px 9px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); outline: none; }
+  .date-input:focus { border-color: var(--blue); }
+
+  .divider { height: 0.5px; background: var(--border); margin-bottom: 22px; }
+  .section-label { font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: var(--bg2); border-radius: var(--radius); padding: 16px 18px; }
+  .kpi-label { font-size: 11px; color: var(--text2); margin-bottom: 7px; }
+  .kpi-val { font-size: 24px; font-weight: 500; color: var(--text); line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .kpi-split { display: flex; gap: 10px; margin-top: 10px; }
+  .kpi-split-item { flex: 1; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+  .kpi-split-lbl { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+  .kpi-split-val { font-size: 14px; font-weight: 500; }
+
+  /* Chart cards */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .chart-sub { font-size: 10px; color: var(--text3); margin-bottom: 12px; }
+  .legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text2); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; font-size: 11px; border-collapse: collapse; table-layout: fixed; }
+  thead th { text-align: left; font-size: 10px; font-weight: 500; color: var(--text3); padding: 7px 10px; border-bottom: 0.5px solid var(--border); }
+  tbody td { padding: 7px 10px; color: var(--text); border-bottom: 0.5px solid var(--border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg2); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-h { background: var(--bg3); border-radius: 3px; height: 5px; overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  /* Channel toggle */
+  .channel-toggle { display: flex; gap: 5px; margin-bottom: 12px; }
+  .ctab { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .ctab:hover { background: var(--bg2); }
+  .ctab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .page-badge { display: inline-flex; align-items: center; font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 500; margin-bottom: 14px; }
+  .badge-p1 { background: var(--blue-light); color: var(--blue-dark); }
+  .badge-p2 { background: var(--green-light); color: var(--green-dark); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      Store analytics
+      <span>Mar 2026</span>
+    </div>
+    <div class="nav-section">Reports</div>
+    <div class="nav-item active" onclick="showPage('p1',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Overall performance
+    </div>
+    <div class="nav-item" onclick="showPage('p2',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l3-4 3 2 3-5 3 3"/></svg>
+      Campaign breakdown
+    </div>
+  </nav>
+
+  <!-- Pages -->
+  <main class="main">
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="p1">
+      <div class="page-badge badge-p1">Page 1 · Overall performance</div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Store revenue report</div>
+          <div class="page-sub">Feb 25 – Mar 10, 2026 &nbsp;·&nbsp; All channels</div>
+        </div>
+        <div class="filters">
+          <span class="filter-label">Period</span>
+          <div class="pill-group">
+            <button class="pill" onclick="setPeriod(this)">Weekly</button>
+            <button class="pill active" onclick="setPeriod(this)">Monthly</button>
+            <button class="pill" onclick="setPeriod(this)">Quarterly</button>
+            <button class="pill" onclick="setPeriod(this)">Yearly</button>
+          </div>
+          <span class="filter-label">From</span>
+          <input class="date-input" type="date" value="2026-02-25">
+          <span class="filter-label">to</span>
+          <input class="date-input" type="date" value="2026-03-10">
+        </div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="section-label">Key metrics</div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total revenue</div>
+          <div class="kpi-val">$129,021</div>
+          <div class="kpi-sub">All channels · 14 days</div>
+          <div class="kpi-split">
+            <div class="kpi-split-item"><div class="kpi-split-lbl">Online</div><div class="kpi-split-val" style="color:#185FA5">$124,944</div></div>
+            <div class="kpi-split-item"><div class="kpi-split-lbl">POS</div><div class="kpi-split-val" style="color:#0F6E56">$4,077</div></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average order value (AOV)</div>
+          <div class="kpi-val">$232.89</div>
+          <div class="kpi-sub">Blended average</div>
+          <div class="kpi-split">
+            <div class="kpi-split-item"><div class="kpi-split-lbl">Online AOV</div><div class="kpi-split-val" style="color:#185FA5">$233.11</div></div>
+            <div class="kpi-split-item"><div class="kpi-split-lbl">POS AOV</div><div class="kpi-split-val" style="color:#0F6E56">$226.51</div></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average unit revenue (AUR)</div>
+          <div class="kpi-val">$152.33</div>
+          <div class="kpi-sub">Blended average</div>
+          <div class="kpi-split">
+            <div class="kpi-split-item"><div class="kpi-split-lbl">Online AUR</div><div class="kpi-split-val" style="color:#185FA5">$156.57</div></div>
+            <div class="kpi-split-item"><div class="kpi-split-lbl">POS AUR</div><div class="kpi-split-val" style="color:#0F6E56">$83.21</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Trends</div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Daily revenue by channel</div>
+          <div class="chart-sub">Online vs POS · stacked</div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS</span>
+          </div>
+          <div style="position:relative;height:200px"><canvas id="c1"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">AOV trend</div>
+          <div class="chart-sub">Online vs POS over time</div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online AOV</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS AOV</span>
+          </div>
+          <div style="position:relative;height:200px"><canvas id="c2"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card full">
+          <div class="chart-title">AUR trend</div>
+          <div class="chart-sub">Average unit revenue · Online vs POS</div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online AUR</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS AUR</span>
+          </div>
+          <div style="position:relative;height:160px"><canvas id="c3"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="p2">
+      <div class="page-badge badge-p2">Page 2 · Campaign breakdown</div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Campaign performance</div>
+          <div class="page-sub">Feb 25 – Mar 10, 2026 &nbsp;·&nbsp; All campaigns</div>
+        </div>
+        <div class="filters">
+          <span class="filter-label">Period</span>
+          <div class="pill-group">
+            <button class="pill" onclick="setPeriod(this)">Weekly</button>
+            <button class="pill active" onclick="setPeriod(this)">Monthly</button>
+            <button class="pill" onclick="setPeriod(this)">Quarterly</button>
+            <button class="pill" onclick="setPeriod(this)">Yearly</button>
+          </div>
+          <span class="filter-label">From</span>
+          <input class="date-input" type="date" value="2026-02-25">
+          <span class="filter-label">to</span>
+          <input class="date-input" type="date" value="2026-03-10">
+        </div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="section-label">Revenue by campaign</div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Revenue by campaign source</div>
+          <div class="chart-sub">Total period · all channels</div>
+          <div style="position:relative;height:280px"><canvas id="campBar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Online vs POS split</div>
+          <div class="chart-sub">Revenue contribution by channel</div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online $124,944</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS $4,077</span>
+          </div>
+          <div style="position:relative;height:240px"><canvas id="splitDonut"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-label">AOV &amp; AUR by campaign</div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">AOV by campaign</div>
+          <div class="chart-sub">Average order value</div>
+          <div style="position:relative;height:240px"><canvas id="aovBar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">AUR by campaign</div>
+          <div class="chart-sub">Average unit revenue</div>
+          <div style="position:relative;height:240px"><canvas id="aurBar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-label">Campaign detail</div>
+      <div class="chart-card" style="margin-bottom:28px">
+        <div class="chart-title">Full breakdown</div>
+        <div class="chart-sub" style="margin-bottom:10px">Revenue, AOV, AUR · filterable by channel</div>
+        <div class="channel-toggle">
+          <button class="ctab active" onclick="setChannel(this,'all')">All</button>
+          <button class="ctab" onclick="setChannel(this,'Online')">Online</button>
+          <button class="ctab" onclick="setChannel(this,'POS')">POS</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%">Campaign</th>
+                <th class="num" style="width:14%">Revenue</th>
+                <th class="num" style="width:9%">Share</th>
+                <th style="width:15%">Volume</th>
+                <th class="num" style="width:11%">AOV</th>
+                <th class="num" style="width:11%">AUR</th>
+                <th class="num" style="width:14%">Channel</th>
+              </tr>
+            </thead>
+            <tbody id="campTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const dates=['Feb 25','Feb 26','Feb 27','Feb 28','Mar 1','Mar 2','Mar 3','Mar 4','Mar 5','Mar 6','Mar 7','Mar 8','Mar 9','Mar 10'];
+const onRev=[5125,7472,10513,6832,11151,9571,5828,13013,12181,4906,9695,9994,10942,7713];
+const posRev=[0,649,1600,0,889,0,408,100,0,0,0,428,0,0];
+const onAOV=[197,196,238,220,195,208,171,342,270,204,255,256,237,257];
+const posAOV=[0,216,800,0,296,0,204,50,0,0,0,214,0,0];
+const onAUR=[170,135,150,136,128,131,116,220,169,148,182,178,160,183];
+const posAUR=[0,92,533,0,222,0,68,25,0,0,0,85,0,0];
+
+const camps=[
+  {name:'Marketing',rev:84726,aov:230,aur:158,ch:'Online'},
+  {name:'Cart abandonment',rev:30074,aov:252,aur:156,ch:'Online'},
+  {name:'Welcome series',rev:3766,aov:179,aur:117,ch:'Online'},
+  {name:'Browse abandon',rev:3329,aov:221,aur:175,ch:'Online'},
+  {name:'Post purchase',rev:1096,aov:274,aur:219,ch:'Online'},
+  {name:'REG',rev:934,aov:311,aur:155,ch:'Online'},
+  {name:'Back in stock',rev:775,aov:155,aur:110,ch:'Online'},
+  {name:'PDA',rev:240,aov:120,aur:80,ch:'Online'},
+  {name:'POS / Marketing',rev:2603,aov:153,aur:55,ch:'POS'},
+  {name:'POS / Cart abandon',rev:1474,aov:1474,aur:737,ch:'POS'},
+];
+const total=camps.reduce((s,c)=>s+c.rev,0);
+const colors=['#185FA5','#1D9E75','#BA7517','#639922','#D85A30','#534AB7','#D4537E','#888780','#0F6E56','#854F0B'];
+
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const gc=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.05)';
+const tc=isDark?'rgba(255,255,255,0.38)':'rgba(0,0,0,0.38)';
+const ttBase={backgroundColor:isDark?'#2C2C2A':'#fff',borderColor:isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)',borderWidth:0.5,titleColor:isDark?'#c2c0b6':'#3d3d3a',bodyColor:isDark?'#c2c0b6':'#3d3d3a',padding:9};
+const axBase={grid:{color:gc},ticks:{color:tc,font:{size:9}}};
+
+// Page 1 charts
+new Chart(document.getElementById('c1'),{type:'bar',data:{labels:dates,datasets:[{label:'Online',data:onRev,backgroundColor:'rgba(24,95,165,0.75)',borderRadius:2},{label:'POS',data:posRev,backgroundColor:'rgba(15,110,86,0.75)',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.y.toLocaleString()}}},scales:{x:{...axBase,stacked:true,ticks:{...axBase.ticks,maxRotation:45,autoSkip:true,maxTicksLimit:7}},y:{...axBase,stacked:true,ticks:{...axBase.ticks,callback:v=>'$'+Math.round(v/1000)+'k'}}}}});
+
+new Chart(document.getElementById('c2'),{type:'line',data:{labels:dates,datasets:[{label:'Online AOV',data:onAOV,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:2,fill:true},{label:'POS AOV',data:posAOV,borderColor:'#0F6E56',backgroundColor:'rgba(15,110,86,0.06)',tension:0.4,pointRadius:2,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.y}}},scales:{x:{...axBase,ticks:{...axBase.ticks,maxRotation:45,autoSkip:true,maxTicksLimit:7}},y:{...axBase,ticks:{...axBase.ticks,callback:v=>'$'+v}}}}});
+
+new Chart(document.getElementById('c3'),{type:'line',data:{labels:dates,datasets:[{label:'Online AUR',data:onAUR,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:2,fill:true},{label:'POS AUR',data:posAUR,borderColor:'#0F6E56',backgroundColor:'rgba(15,110,86,0.06)',tension:0.4,pointRadius:2,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.y}}},scales:{x:{...axBase,ticks:{...axBase.ticks,maxRotation:45,autoSkip:true,maxTicksLimit:7}},y:{...axBase,ticks:{...axBase.ticks,callback:v=>'$'+v}}}}});
+
+// Page 2 charts
+new Chart(document.getElementById('campBar'),{type:'bar',data:{labels:camps.map(c=>c.name),datasets:[{data:camps.map(c=>c.rev),backgroundColor:colors,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.x.toLocaleString()}}},scales:{x:{...axBase,ticks:{...axBase.ticks,callback:v=>'$'+Math.round(v/1000)+'k'}},y:{grid:{display:false},ticks:{color:tc,font:{size:9}}}}}});
+
+new Chart(document.getElementById('splitDonut'),{type:'doughnut',data:{labels:['Online','POS'],datasets:[{data:[124944,4077],backgroundColor:['#185FA5','#0F6E56'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.toLocaleString()+' ('+((ctx.parsed/129021)*100).toFixed(1)+'%)'}}}}});
+
+new Chart(document.getElementById('aovBar'),{type:'bar',data:{labels:camps.map(c=>c.name),datasets:[{data:camps.map(c=>c.aov),backgroundColor:colors,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.x}}},scales:{x:{...axBase,ticks:{...axBase.ticks,callback:v=>'$'+v}},y:{grid:{display:false},ticks:{color:tc,font:{size:9}}}}}});
+
+new Chart(document.getElementById('aurBar'),{type:'bar',data:{labels:camps.map(c=>c.name),datasets:[{data:camps.map(c=>c.aur),backgroundColor:colors,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttBase,callbacks:{label:ctx=>' $'+ctx.parsed.x}}},scales:{x:{...axBase,ticks:{...axBase.ticks,callback:v=>'$'+v}},y:{grid:{display:false},ticks:{color:tc,font:{size:9}}}}}});
+
+// Table
+let currentChannel='all';
+function renderTable(){
+  const filtered=currentChannel==='all'?camps:camps.filter(c=>c.ch===currentChannel);
+  document.getElementById('campTbody').innerHTML=filtered.map(c=>{
+    const idx=camps.indexOf(c);
+    const pct=(c.rev/total*100).toFixed(1);
+    return`<tr>
+      <td><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${colors[idx]};margin-right:6px;vertical-align:middle"></span>${c.name}</td>
+      <td class="num">$${c.rev.toLocaleString()}</td>
+      <td class="num">${pct}%</td>
+      <td><div class="bar-h"><div class="bar-fill" style="width:${pct}%;background:${colors[idx]}"></div></div></td>
+      <td class="num">$${c.aov}</td>
+      <td class="num">$${c.aur}</td>
+      <td class="num" style="font-size:10px;color:var(--text3)">${c.ch}</td>
+    </tr>`;
+  }).join('');
+}
+renderTable();
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function setPeriod(el){
+  const grp=el.closest('.pill-group');
+  grp.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function setChannel(el,ch){
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentChannel=ch;
+  renderTable();
+}
+</script>
+</body>
+</html>
