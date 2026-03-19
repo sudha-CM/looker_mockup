@@ -1,0 +1,164 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.pg{padding:16px 0;font-family:var(--font-sans)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.report-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.report-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-label{font-size:11px;color:var(--color-text-tertiary)}
+.pill-group{display:flex;gap:4px}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.pill.active{background:#185FA5;border-color:#185FA5;color:#fff}
+.date-input{font-size:11px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin-bottom:18px}
+.section-label{font-size:10px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.kpi-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+.kpi-split{display:flex;gap:10px;margin-top:8px}
+.kpi-split-item{flex:1;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px}
+.kpi-split-lbl{font-size:10px;color:var(--color-text-tertiary);margin-bottom:3px}
+.kpi-split-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.chart-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.chart-title{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.chart-sub{font-size:10px;color:var(--color-text-tertiary);margin-bottom:10px}
+.legend{display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.full-chart-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:14px}
+.page-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;padding:3px 10px;border-radius:20px;background:#E6F1FB;color:#0C447C;font-weight:500;margin-bottom:12px}
+</style>
+
+<div class="pg">
+  <div class="page-badge">Page 1 of 2 &nbsp;·&nbsp; Overall performance</div>
+
+  <div class="topbar">
+    <div>
+      <div class="report-title">Store revenue report</div>
+      <div class="report-sub">Feb 25 – Mar 10, 2026 &nbsp;·&nbsp; All channels</div>
+    </div>
+    <div class="filters">
+      <span class="filter-label">Period</span>
+      <div class="pill-group">
+        <button class="pill" onclick="setPeriod(this,'weekly')">Weekly</button>
+        <button class="pill active" onclick="setPeriod(this,'monthly')">Monthly</button>
+        <button class="pill" onclick="setPeriod(this,'quarterly')">Quarterly</button>
+        <button class="pill" onclick="setPeriod(this,'yearly')">Yearly</button>
+      </div>
+      <span class="filter-label" style="margin-left:4px">Date</span>
+      <input class="date-input" type="date" value="2026-02-25">
+      <span class="filter-label">to</span>
+      <input class="date-input" type="date" value="2026-03-10">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-label">Key metrics</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total revenue</div>
+      <div class="kpi-val">$129,021</div>
+      <div class="kpi-sub">All channels · 14 days</div>
+      <div class="kpi-split">
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">Online</div>
+          <div class="kpi-split-val" style="color:#185FA5">$124,944</div>
+        </div>
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">POS</div>
+          <div class="kpi-split-val" style="color:#0F6E56">$4,077</div>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Average order value (AOV)</div>
+      <div class="kpi-val">$232.89</div>
+      <div class="kpi-sub">Blended average</div>
+      <div class="kpi-split">
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">Online AOV</div>
+          <div class="kpi-split-val" style="color:#185FA5">$233.11</div>
+        </div>
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">POS AOV</div>
+          <div class="kpi-split-val" style="color:#0F6E56">$226.51</div>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Average unit revenue (AUR)</div>
+      <div class="kpi-val">$152.33</div>
+      <div class="kpi-sub">Blended average</div>
+      <div class="kpi-split">
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">Online AUR</div>
+          <div class="kpi-split-val" style="color:#185FA5">$156.57</div>
+        </div>
+        <div class="kpi-split-item">
+          <div class="kpi-split-lbl">POS AUR</div>
+          <div class="kpi-split-val" style="color:#0F6E56">$83.21</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Total revenue by day</div>
+      <div class="chart-sub">Online vs POS stacked</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS</span>
+      </div>
+      <div style="position:relative;height:180px"><canvas id="c1"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">AOV trend</div>
+      <div class="chart-sub">Online vs POS over time</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online AOV</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS AOV</span>
+      </div>
+      <div style="position:relative;height:180px"><canvas id="c2"></canvas></div>
+    </div>
+  </div>
+
+  <div class="full-chart-card">
+    <div class="chart-title">AUR trend</div>
+    <div class="chart-sub">Average unit revenue · Online vs POS</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:#185FA5"></span>Online AUR</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#0F6E56"></span>POS AUR</span>
+    </div>
+    <div style="position:relative;height:160px"><canvas id="c3"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const dates=['Feb 25','Feb 26','Feb 27','Feb 28','Mar 1','Mar 2','Mar 3','Mar 4','Mar 5','Mar 6','Mar 7','Mar 8','Mar 9','Mar 10'];
+const onRev=[5125,7472,10513,6832,11151,9571,5828,13013,12181,4906,9695,9994,10942,7713];
+const posRev=[0,649,1600,0,889,0,408,100,0,0,0,428,0,0];
+const onAOV=[197,196,238,220,195,208,171,342,270,204,255,256,237,257];
+const posAOV=[0,216,800,0,296,0,204,50,0,0,0,214,0,0];
+const onAUR=[170,135,150,136,128,131,116,220,169,148,182,178,160,183];
+const posAUR=[0,92,533,0,222,0,68,25,0,0,0,85,0,0];
+
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const gc=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.05)';
+const tc=isDark?'rgba(255,255,255,0.38)':'rgba(0,0,0,0.38)';
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:isDark?'#2C2C2A':'#fff',borderColor:isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)',borderWidth:0.5,titleColor:isDark?'#c2c0b6':'#444',bodyColor:isDark?'#c2c0b6':'#444',padding:8}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:7}},y:{grid:{color:gc},ticks:{color:tc,font:{size:9},callback:v=>'$'+v.toLocaleString()}}}};
+
+new Chart(document.getElementById('c1'),{type:'bar',data:{labels:dates,datasets:[{label:'Online',data:onRev,backgroundColor:'rgba(24,95,165,0.75)',borderRadius:2},{label:'POS',data:posRev,backgroundColor:'rgba(15,110,86,0.75)',borderRadius:2}]},options:{...base,scales:{...base.scales,x:{...base.scales.x,stacked:true},y:{...base.scales.y,stacked:true}}}});
+
+new Chart(document.getElementById('c2'),{type:'line',data:{labels:dates,datasets:[{label:'Online AOV',data:onAOV,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:2,fill:true},{label:'POS AOV',data:posAOV,borderColor:'#0F6E56',backgroundColor:'rgba(15,110,86,0.06)',tension:0.4,pointRadius:2,fill:true}]},options:base});
+
+new Chart(document.getElementById('c3'),{type:'line',data:{labels:dates,datasets:[{label:'Online AUR',data:onAUR,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',tension:0.4,pointRadius:2,fill:true},{label:'POS AUR',data:posAUR,borderColor:'#0F6E56',backgroundColor:'rgba(15,110,86,0.06)',tension:0.4,pointRadius:2,fill:true}]},options:base});
+
+function setPeriod(el,p){document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+</script>
